@@ -1,4 +1,4 @@
-var CACHE_NAME = 'inspectare-v36';
+var CACHE_NAME = 'inspectare-v37';
 var FILES = [
   '/inspections/',
   '/inspections/index.html',
@@ -26,6 +26,7 @@ var FILES = [
   '/inspections/OVID-MPSV-OPERATIONS-MOBILE.html',
   '/inspections/OVID-PSV-OPERATIONS-MOBILE.html',
   '/inspections/pdf-export.js',
+  '/inspections/ai-export.js',
   '/inspections/jspdf.umd.min.js'
 ];
 

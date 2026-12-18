@@ -190,7 +190,8 @@
     return doc.output('blob');
   }
 
-  function offer(blob, name) {
+  function offer(blob, name, mime, label) {
+    mime = mime || 'application/pdf'; label = label || 'PDF';
     var old = document.getElementById('pdf-share-box');
     if (old) { old.parentNode.removeChild(old); }
     var box = document.createElement('div');
@@ -200,12 +201,12 @@
     card.style.cssText = 'background:#fff;border-radius:12px;padding:18px;max-width:420px;width:100%;text-align:center';
     var t = document.createElement('div');
     t.style.cssText = 'font-size:15px;font-weight:700;color:#003B6E;margin-bottom:6px';
-    t.textContent = 'PDF ready';
+    t.textContent = label + ' ready';
     var f = document.createElement('div');
     f.style.cssText = 'font-size:13px;color:#555;margin-bottom:14px;word-break:break-word';
-    f.textContent = name + ' (' + Math.max(1, Math.round(blob.size / 1024)) + ' KB)';
+    f.textContent = name + ' (' + (blob.size > 1048576 ? (blob.size / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(blob.size / 1024)) + ' KB') + ')';
     var b1 = document.createElement('button'), b2 = document.createElement('button');
-    b1.textContent = 'Save / Share PDF';
+    b1.textContent = 'Save / Share ' + label;
     b1.style.cssText = 'display:block;width:100%;padding:13px;border:0;border-radius:8px;background:#e67e22;color:#fff;font-size:16px;font-weight:700;margin-bottom:8px';
     b2.textContent = 'Close';
     b2.style.cssText = 'display:block;width:100%;padding:11px;border:0;border-radius:8px;background:#e9ecef;color:#333;font-size:15px';
@@ -214,7 +215,7 @@
     b2.onclick = close;
     b1.onclick = function () {
       var file = null;
-      try { file = new File([blob], name, { type: 'application/pdf' }); } catch (e) {}
+      try { file = new File([blob], name, { type: mime }); } catch (e) {}
       if (file && navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
         navigator.share({ files: [file], title: name }).then(close, function (e) {
           if (e && e.name === 'AbortError') { return; }
@@ -231,6 +232,7 @@
     box.appendChild(card); document.body.appendChild(box);
   }
 
+  window.exportOffer = offer;
   window.exportPdfFile = function (fileTitle, pdfTitle) {
     var ind = document.getElementById('save-indicator');
     if (ind) { ind.textContent = 'Preparing PDF...'; ind.style.opacity = '1'; }

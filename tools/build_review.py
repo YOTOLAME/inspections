@@ -12,6 +12,10 @@ Usage:
    A path ending in .html gives a single file with all checklists.)
 
 INSPECTIONS_DIR = clone of github.com/YOTOLAME/inspections (checklist templates).
+Completed checklist export (inspection.json "format": "tepa-checklist", button "Export for AI" of a checklist form):
+  each question with a comment, a photo or a finding is one observation (with "q", "answer", "finding"); the answers of
+  the other questions are kept as entered ("answers"). Items may then carry "answer" (YES / NO / NA, default NO) and
+  "finding" (default true); subject and action are only required for a finding or a NO answer.
 MAPPING.json:
 {
   "inspector": "SURNAME First name",            (optional, overrides the ZIP)
@@ -34,7 +38,7 @@ Each placed observation can be moved to another question of its checklist in the
 """
 import base64, collections, datetime, json, os, re, sys, unicodedata, zipfile
 
-KIT_VERSION = '2026-10-31b one finding per observation, OVID/Inspectare linking, default N/A, move observation'
+KIT_VERSION = '2026-12-18 completed checklist export (inspector answers kept), one finding per observation, OVID/Inspectare linking'
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 EMBEDDED_CHECKLISTS = None   # filled in report_kit.py
@@ -146,7 +150,10 @@ def main(zpath, mpath, src, out):
         if not t: errors.append(tag + ': form not in templates: %s' % it.get('form')); continue
         if it.get('q') not in qsets[t['form']]: errors.append(tag + ': question %s not in %s' % (it.get('q'), t['form'])); continue
         if not o: errors.append(tag + ': observation %s not in ZIP' % it.get('obs')); continue
-        for k in ('comment', 'subject', 'action'):
+        ans = it.get('answer')
+        if ans not in (None, 'YES', 'NO', 'NA'): errors.append(tag + ': answer must be YES, NO or NA'); continue
+        fnd = bool(it.get('finding', True))
+        for k in (('comment', 'subject', 'action') if (fnd or ans == 'NO') else ('comment',)):
             if not str(it.get(k, '')).strip(): errors.append(tag + ': empty ' + k)
         used.add(o['no'])
         idx = it.get('photos')
@@ -157,8 +164,9 @@ def main(zpath, mpath, src, out):
         cur = t['items'].setdefault(it['q'], [])
         if any(x['obs'] == o['no'] for x in cur):
             errors.append(tag + ': observation %d placed twice on %s %s' % (o['no'], t['form'], it['q'])); continue
-        cur.append({'obs': o['no'], 'note': o.get('note', ''), 'comment': it['comment'].strip(), 'subject': it['subject'].strip(),
-                    'action': it['action'].strip(), 'remark': str(it.get('remark', '')).strip(), 'photos': sel})
+        cur.append({'obs': o['no'], 'note': o.get('note', ''), 'comment': it['comment'].strip(), 'subject': str(it.get('subject', '')).strip(),
+                    'action': str(it.get('action', '')).strip(), 'remark': str(it.get('remark', '')).strip(), 'photos': sel,
+                    'answer': ans, 'finding': fnd})
     # links: same group of observations everywhere, once per framework
     per_obs = collections.defaultdict(list)
     for t in templates:
@@ -179,7 +187,7 @@ def main(zpath, mpath, src, out):
             lst = sorted(t['items'][q], key=lambda x: x['obs'])
             first, multi = lst[0], len(lst) > 1
             item = {'comment': first['comment'], 'subject': first['subject'], 'action': first['action'], 'remark': '',
-                    'notes': [], 'photos': []}
+                    'notes': [], 'photos': [], 'answer': first['answer'], 'finding': any(x['finding'] for x in lst)}
             for x in lst:
                 if x['remark']:
                     item['remark'] = (item['remark'] + ' ' if item['remark'] else '') + 'Obs %d: %s' % (x['obs'], x['remark'])
@@ -190,10 +198,16 @@ def main(zpath, mpath, src, out):
                     if d not in item['photos']: item['photos'].append(d)
                     ph.append(item['photos'].index(d))
                 t.setdefault('obsList', []).append({'obs': x['obs'], 'q': q, 'note': x['note'], 'comment': x['comment'],
-                    'subject': x['subject'], 'action': x['action'], 'remark': x['remark'], 'ph': ph})
+                    'subject': x['subject'], 'action': x['action'], 'remark': x['remark'], 'ph': ph,
+                    'answer': x['answer'], 'finding': x['finding']})
             if multi:
                 item['extra'] = [{'obs': x['obs'], 'comment': x['comment'], 'subject': x['subject'], 'action': x['action']} for x in lst[1:]]
             t['items'][q] = item
+    # completed checklist export: keep the inspector's answers of the questions without observation
+    if insp.get('format') == 'tepa-checklist':
+        for t in templates:
+            if t['form'] == insp.get('form'):
+                t['answers'] = {q: a for q, a in (insp.get('answers') or {}).items() if q in qsets[t['form']] and a in ('YES', 'NO', 'NA')}
     unassigned = []
     for u in mp.get('unassigned', []):
         o = obs.get(u.get('obs'))

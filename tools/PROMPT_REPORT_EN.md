@@ -38,6 +38,21 @@ Produce **one single self-contained HTML review file containing all the requeste
 - Every question is pre-answered **N/A**. Every question without a finding is pre-filled with the comment *"This item was not assessed within the scope of this inspection; no evidence was reviewed and no conclusion is drawn."*. This comment disappears automatically when the inspector clicks YES or NO.
 - The inspector then sets YES / NO himself, edits the comments, and exports the PDF of each checklist and the Synergi Excel file (NO answers).
 
+### Completed checklist ZIP (`"format": "tepa-checklist"`)
+
+The ZIP may come from the button "Export for AI review" of a checklist form filled on site, instead of the Field Capture app. `inspection.json` then holds `"format": "tepa-checklist"`, the `form` that was filled, the inspector's `answers` (question number -> YES / NO / NA) and one observation per question that has a comment, a photo or a ticked finding box (`q`, `question`, `answer`, `finding`, `note` = the inspector's comment, `photos`). In that case these rules replace the ones below where they differ:
+
+1. **Checklists**: use the `form` of the ZIP. Do not ask which checklists, unless the user asks for an OVID / Inspectare counterpart as well.
+2. **Never change an answer or a finding box yourself.** Each item of `mapping.json` copies the observation's `answer` and `finding`. If an answer looks wrong (e.g. NO without the finding box, a comment that does not match the answer, a comment that answers another question), keep it and explain it in `remark`.
+3. **Keep each observation under its own question** (`q`). If another question clearly fits better, keep it under `q` and name the better question in `remark`; the inspector can move it in the review file.
+4. **Comment**: reword the inspector's note in English, past tense, factual, without changing its meaning or adding facts (Step 2 rules). For a YES or N/A answer the comment is evidence, e.g. "VHF channel 69 was used between the installation and the vessels."
+5. **Subject and action** only for a finding (`finding: true`) or a NO answer. Leave them out otherwise.
+6. **Unanswered questions** keep the default N/A and the not-assessed comment. Questions answered without comment keep the inspector's answer: nothing to add in `mapping.json`.
+7. `generalObservations`: if it states a defect, report it in the answer table as not placed (it is not an observation of the ZIP).
+8. In the answer, add a short list of the consistency points found (answer / finding box / comment / question), in English.
+
+Item example: `{"obs": 3, "form": "INSPECTARE-500M-ASSET-MOBILE.html", "q": "1.5", "answer": "YES", "finding": false, "comment": "VHF channel 69 was used between the installation and the vessels.", "remark": ""}`.
+
 ### First: ask which checklists
 
 The user chooses the checklists; it is not always the same vessel type. If the "Checklists" field above is empty, **ask the user first, before any other work**: "Which inspection template(s) do you want the report on? You can choose several." Show the list of checklist names below, the checklists recorded in `inspection.json` as a suggestion, and the suggested OVID / Inspectare counterpart of each (table below). Wait for the answer. Never add a checklist the user did not choose.
