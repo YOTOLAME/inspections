@@ -1,4 +1,4 @@
-var CACHE_NAME = 'inspectare-v37';
+var CACHE_NAME = 'inspectare-v38';
 var FILES = [
   '/inspections/',
   '/inspections/index.html',

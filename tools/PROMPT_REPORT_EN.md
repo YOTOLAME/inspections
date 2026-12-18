@@ -36,7 +36,7 @@ Produce **one single self-contained HTML review file containing all the requeste
 - **One finding per observation**: several observations may share a question, but each observation keeps its own comment, Synergi subject and CTR action (shown as "Finding 1 - Obs N", "Finding 2 - Obs N"... under the question) and gives its own line in the Synergi Excel export. In the PDF, the question shows one single observation with all the comments.
 - When the same observation(s) are placed in an OVID checklist and in an Inspectare checklist, the two questions are **linked**: any correction of the comment, Synergi subject, CTR action, finding box or photos in one is copied to the other.
 - Every question is pre-answered **N/A**. Every question without a finding is pre-filled with the comment *"This item was not assessed within the scope of this inspection; no evidence was reviewed and no conclusion is drawn."*. This comment disappears automatically when the inspector clicks YES or NO.
-- The inspector then sets YES / NO himself, edits the comments, and exports the PDF of each checklist and the Synergi Excel file (NO answers).
+- The inspector then sets YES / NO himself, edits the comments, and exports the PDF of each checklist and the Synergi Excel file (questions with the Observation / Finding box ticked; a NO answer is not a finding by itself).
 
 ### Completed checklist ZIP (`"format": "tepa-checklist"`)
 
@@ -220,7 +220,7 @@ window.TEPA_REPORT = {
 - A question holding several observations shows one finding per observation ("Finding 1 - Obs N", "Finding 2 - Obs N"...), each with its own comment, Synergi subject and CTR action. Answered NO, it gives one Synergi line per finding. In the PDF, the question shows one single observation with all the comments.
 - Observation placed on the wrong question: under its finding, type the question number and press "Move Obs N to this question". Comment, Synergi subject, CTR action, field note and photos go with it. A moved observation is no longer linked to the other checklist: correct it there separately if needed. "Reset" puts every observation back on its original question.
 - Observation not placed: type a question number and press "Move to this checklist question" (a moved observation is not linked). Moved to a question that already holds a finding, it is added as a separate finding with empty fields: fill them in.
-- "Export PDF" exports the checklist shown. "Export Excel (Synergi)" exports the NO answers of all the checklists of the file: one line per finding (observation) of each question answered NO; a linked finding answered NO on both sides gives two lines.
+- "Export PDF" exports the checklist shown. "Export Excel (Synergi)" exports the questions with the Observation / Finding box ticked, in all the checklists of the file (a NO answer without the box is not exported): one line per finding (observation); a linked finding ticked on both sides gives two lines.
 - "Reset" goes back to the original draft (N/A everywhere, and the default comment above on every question without a finding).
 - A new version of the file starts empty: entries made in a previous version are not carried over.
 
