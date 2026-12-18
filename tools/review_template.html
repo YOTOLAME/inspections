@@ -540,7 +540,8 @@ function moveObs(ti, qOld, obs, qNew) {
 function isDel(ti, obs) { return !!(ST && ST.del && ST.del[ti + '|' + obs]); }
 function resetQ(ts, q) { ts.cmt[q] = NOT_ASSESSED; ts.subj[q] = ''; ts.act[q] = ''; ts.obs[q] = false; ts.ans[q] = 'NA'; ts.removed[q] = []; }
 function delFinding(ti, q, obs) {
-  var ts = ST.t[ti], snap = {}, o = findObs(ti, q), i, key;
+  var ts = ST.t[ti], snap = {}, o = findObs(ti, q), i, key, it0 = D.templates[ti].items[q];
+  if (it0 && it0.answer && o.length === 1) { ts.obs[q] = false; save(); return; }
   if (obs === null || !o.length) { resetQ(ts, q); ADDED[ti + '|' + q] = []; save(); saveAdded(); return; }
   for (i = 0; i < o.length; i++) {
     key = obsKey(ti, q, o[i]);
@@ -733,12 +734,13 @@ function qHtml(ti, q, text) {
   h += findLabel(ti, q);
   h += '<div class="obsrow"><label><input type="checkbox" class="f-obs"' + (ts.obs[q] ? ' checked' : '') + '> Observation / Finding</label></div>' +
     '<textarea class="f-cmt" placeholder="Comment / Evidence...">' + esc(ts.cmt[q] || '') + '</textarea>';
-  var showSyn = !!(it.subject || ts.subj[q] || a === 'NO' || ts.obs[q]);
+  var showSyn = !!ts.obs[q];
   h += '<div class="syn' + (showSyn ? '' : ' hidden') + '"><div><label>Synergi subject</label><input type="text" class="f-subj" value="' + esc(ts.subj[q] || '') + '"></div>' +
     '<div><label>CTR action</label><input type="text" class="f-act" value="' + esc(ts.act[q] || '') + '"></div></div>';
   var fo = findObs(ti, q);
   if (fo.length) { h += moveHtml(ti, fo[0]); }
-  if (fo.length || ts.obs[q] || (trim(ts.cmt[q]) && trim(ts.cmt[q]) !== NOT_ASSESSED)) { h += '<div class="delrow">' + delBtn(fo.length ? fo[0] : null) + '</div>'; }
+  var chk = !!(it.answer && fo.length === 1);
+  if (chk ? ts.obs[q] : (fo.length || ts.obs[q] || (trim(ts.cmt[q]) && trim(ts.cmt[q]) !== NOT_ASSESSED))) { h += '<div class="delrow">' + delBtn(fo.length ? fo[0] : null) + '</div>'; }
   h += extraHtml(ti, q);
   var ph = photosOf(ti, q);
   h += '<div class="photos">';
@@ -1238,7 +1240,7 @@ document.addEventListener('keydown', function (e) {
 </script>
 <!--APPVER--><style>@media print { .app-version, .app-version-new { display: none !important; } } .app-version { font-size: 12px; font-weight: normal; opacity: .8; margin: 2px 0 0; } .app-version-new { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9999; background: #003a70; color: #fff; text-align: center; padding: 12px; font: 14px -apple-system, Segoe UI, Arial, sans-serif; cursor: pointer; }</style><script>
 (function () {
-  var V = '1.20', D = '2026-12-18', i, h = document.getElementsByTagName('h1');
+  var V = '1.21', D = '2026-12-18', i, h = document.getElementsByTagName('h1');
   function lab() { var d = document.createElement('div'); d.className = 'app-version'; d.appendChild(document.createTextNode('Version ' + V + ' - ' + D)); return d; }
   if (h.length) { for (i = 0; i < h.length; i++) { h[i].parentNode.insertBefore(lab(), h[i].nextSibling); } }
   else { document.body.insertBefore(lab(), document.body.firstChild); }
