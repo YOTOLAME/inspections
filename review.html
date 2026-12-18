@@ -121,6 +121,7 @@ textarea { min-height: 70px; resize: vertical; }
         <option value="no">NO answers</option>
         <option value="open">Not answered</option>
       </select>
+      <button id="btnUndo" type="button" title="Undo the last change (Ctrl+Z)" disabled style="opacity:.5">&#8630; Undo</button>
       <button id="btnPdf" type="button">Export PDF</button>
       <button id="btnXls" type="button">Export Excel (Synergi)</button>
       <button id="btnReports" type="button" class="hidden">Reports</button>
@@ -293,7 +294,29 @@ function fixMoved() {
   }
 }
 var saveT = null;
+/* ---------- undo (session history; edits within 1.2 s count as one step) ---------- */
+var UNDO = [], UNDO_LAST = null, UNDO_T = 0;
+function snap() { var a = {}; for (var k in ADDED) { a[k] = (ADDED[k] || []).slice(0); } return { st: JSON.stringify(ST), added: a }; }
+function undoTrack() {
+  if (!ST) { return; }
+  var now = new Date().getTime();
+  if (UNDO_LAST && now - UNDO_T > 1200) { UNDO.push(UNDO_LAST); if (UNDO.length > 200) { UNDO.shift(); } }
+  UNDO_T = now; UNDO_LAST = snap(); undoBtn();
+}
+function undoReset() { UNDO = []; UNDO_LAST = ST ? snap() : null; UNDO_T = 0; undoBtn(); }
+function undoBtn() { var b = $('btnUndo'); if (b) { b.disabled = !UNDO.length; b.style.opacity = UNDO.length ? '1' : '.5'; } }
+function undo() {
+  if (!UNDO.length) { toast('Nothing to undo'); return; }
+  var s0 = UNDO.pop();
+  ST = JSON.parse(s0.st); ADDED = s0.added;
+  UNDO_LAST = snap(); UNDO_T = 0;
+  try { localStorage.setItem(SKEY, JSON.stringify(ST)); } catch (e) {}
+  saveAddedRaw();
+  rebuildItems(); buildTwins(); bindMeta(); renderAll(); undoBtn();
+  toast('Last change undone');
+}
 function save() {
+  undoTrack();
   if (saveT) { clearTimeout(saveT); }
   saveT = setTimeout(function () {
     try { localStorage.setItem(SKEY, JSON.stringify(ST)); } catch (e) { toast('Browser storage full: export now'); }
@@ -323,7 +346,8 @@ function loadAdded(cb) {
     g.onerror = function () { cb(); };
   });
 }
-function saveAdded() {
+function saveAdded() { undoTrack(); saveAddedRaw(); }
+function saveAddedRaw() {
   dbOpen(function (db) {
     if (!db) { toast('Photo storage not available'); return; }
     var tx = db.transaction('photos', 'readwrite');
@@ -1083,7 +1107,7 @@ $('selTpl').onchange = function () { CUR = parseInt(this.value, 10); renderAll()
 $('btnReset').onclick = function () {
   if (!window.confirm('Discard all answers and edits in this browser and go back to the original draft?')) { return; }
   try { localStorage.removeItem(SKEY); } catch (e) {}
-  ADDED = {}; saveAdded(); ST = { relo: {}, del: {} }; rebuildItems(); ST = freshState(); buildTwins(); bindMeta(); renderAll();
+  UNDO_T = 0; ADDED = {}; saveAdded(); ST = { relo: {}, del: {} }; rebuildItems(); ST = freshState(); buildTwins(); bindMeta(); renderAll(); UNDO_LAST = snap(); undoBtn();
 };
 function start(data) {
   D = data; SKEY = 'tepa-review:' + D.id; CUR = 0; ST = null; ADDED = {};
@@ -1102,7 +1126,7 @@ function start(data) {
   $('loader').className = 'hidden';
   $('app').className = '';
   $('btnReports').className = LOADER ? '' : 'hidden';
-  loadAdded(function () { renderAll(); window.scrollTo(0, 0); });
+  loadAdded(function () { undoReset(); renderAll(); window.scrollTo(0, 0); });
 }
 
 /* ---------- loader mode (hosted page: reports stored on this device only) ---------- */
@@ -1199,6 +1223,11 @@ $('inReport').onchange = function () {
   fr.readAsText(f);
 };
 $('btnReports').onclick = function () { showLoader(); };
+$('btnUndo').onclick = undo;
+document.addEventListener('keydown', function (e) {
+  var t = e.target && e.target.tagName;
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'z' || e.key === 'Z') && t !== 'INPUT' && t !== 'TEXTAREA' && $('app').className.indexOf('hidden') < 0) { e.preventDefault(); undo(); }
+});
 
 (function init() {
   var embedded = extractData(document.getElementById('review-data').textContent);
@@ -1209,7 +1238,7 @@ $('btnReports').onclick = function () { showLoader(); };
 </script>
 <!--APPVER--><style>@media print { .app-version, .app-version-new { display: none !important; } } .app-version { font-size: 12px; font-weight: normal; opacity: .8; margin: 2px 0 0; } .app-version-new { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9999; background: #003a70; color: #fff; text-align: center; padding: 12px; font: 14px -apple-system, Segoe UI, Arial, sans-serif; cursor: pointer; }</style><script>
 (function () {
-  var V = '1.19', D = '2026-12-18', i, h = document.getElementsByTagName('h1');
+  var V = '1.20', D = '2026-12-18', i, h = document.getElementsByTagName('h1');
   function lab() { var d = document.createElement('div'); d.className = 'app-version'; d.appendChild(document.createTextNode('Version ' + V + ' - ' + D)); return d; }
   if (h.length) { for (i = 0; i < h.length; i++) { h[i].parentNode.insertBefore(lab(), h[i].nextSibling); } }
   else { document.body.insertBefore(lab(), document.body.firstChild); }
