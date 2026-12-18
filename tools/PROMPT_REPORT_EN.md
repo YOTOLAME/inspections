@@ -221,6 +221,7 @@ window.TEPA_REPORT = {
 - Observation placed on the wrong question: under its finding, type the question number and press "Move Obs N to this question". Comment, Synergi subject, CTR action, field note and photos go with it. A moved observation is no longer linked to the other checklist: correct it there separately if needed. "Reset" puts every observation back on its original question.
 - Observation not placed: type a question number and press "Move to this checklist question" (a moved observation is not linked). Moved to a question that already holds a finding, it is added as a separate finding with empty fields: fill them in.
 - "Export PDF" exports the checklist shown. "Export Excel (Synergi)" exports the questions with the Observation / Finding box ticked, in all the checklists of the file (a NO answer without the box is not exported): one line per finding (observation); a linked finding ticked on both sides gives two lines.
+- "Undo" (or Ctrl+Z on PC) cancels the last changes one by one, including a Reset, until the file is closed.
 - "Reset" goes back to the original draft (N/A everywhere, and the default comment above on every question without a finding).
 - A new version of the file starts empty: entries made in a previous version are not carried over.
 

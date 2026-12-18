@@ -1,6 +1,7 @@
 INSPECTIONS APP - VERSION HISTORY
 Version shown under the title of each page. Newest first.
 
+v1.20 (2026-12-18)  Review file: Undo button (Ctrl+Z on PC) to cancel the last changes, Revert included
 v1.19 (2026-12-18)  Review file: Synergi Excel exports the ticked findings only (a NO is not a finding by itself); Back to main menu link; forms: menu link in English
 v1.18 (2026-12-18)  Checklists: optional button Export for AI review (ZIP with answers, comments, photos, report kit and prompt); the review file keeps the inspector's answers
 v1.17 (2026-12-18)  Export PDF works in the home-screen app (iPhone/iPad): PDF file built offline, then Save / Share
