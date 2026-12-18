@@ -1,4 +1,4 @@
-var CACHE_NAME = 'inspectare-v35';
+var CACHE_NAME = 'inspectare-v36';
 var FILES = [
   '/inspections/',
   '/inspections/index.html',
@@ -24,7 +24,9 @@ var FILES = [
   '/inspections/OVID-DP-OPERATIONS-MOBILE.html',
   '/inspections/DP-INSPECTION-MOBILE.html',
   '/inspections/OVID-MPSV-OPERATIONS-MOBILE.html',
-  '/inspections/OVID-PSV-OPERATIONS-MOBILE.html'
+  '/inspections/OVID-PSV-OPERATIONS-MOBILE.html',
+  '/inspections/pdf-export.js',
+  '/inspections/jspdf.umd.min.js'
 ];
 
 self.addEventListener('install', function(e) {
