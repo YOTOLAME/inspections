@@ -10,6 +10,7 @@ body { margin: 0; font-family: -apple-system, "Segoe UI", Arial, sans-serif; bac
 .top { position: sticky; top: 0; z-index: 20; background: #003B6E; color: #fff; padding: 10px 14px; }
 .top h1 { font-size: 17px; margin: 0; }
 .top .sub { font-size: 12px; opacity: .8; margin-top: 2px; }
+.top .home { color: #fff; font-size: 13px; text-decoration: none; opacity: .9; display: inline-block; margin-bottom: 4px; }
 .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
 .bar select, .bar button { font-size: 14px; padding: 7px 10px; border-radius: 6px; border: 0; }
 .bar select { background: #fff; color: #1a2a3a; max-width: 100%; }
@@ -98,7 +99,7 @@ textarea { min-height: 70px; resize: vertical; }
 </head>
 <body>
 <div id="loader" class="hidden">
-  <div class="top"><h1>Inspection Review</h1><div class="sub">Open a report file (.html) received from your assistant</div></div>
+  <div class="top"><a class="home" href="https://yotolame.github.io/inspections/index.html">&#8592; Back to main menu</a><h1>Inspection Review</h1><div class="sub">Open a report file (.html) received from your assistant</div></div>
   <div class="wrap">
     <div class="card">
       <label class="addph" style="font-size:15px;padding:10px 14px">Open report file<input type="file" id="inReport"></label>
@@ -109,6 +110,7 @@ textarea { min-height: 70px; resize: vertical; }
 </div>
 <div id="app" class="hidden">
   <div class="top">
+    <a class="home" href="https://yotolame.github.io/inspections/index.html">&#8592; Back to main menu</a>
     <h1 id="hTitle">Inspection Review</h1>
     <div class="sub" id="hSub"></div>
     <div class="bar">
@@ -148,6 +150,14 @@ textarea { min-height: 70px; resize: vertical; }
 <div id="toast" class="toast hidden"></div>
 
 <script id="review-data" type="application/json"></script>
+<script>
+(function () {
+  if (/^https?:$/.test(location.protocol) && location.pathname.indexOf('/inspections/') >= 0) {
+    var a = document.querySelectorAll('.top .home');
+    for (var i = 0; i < a.length; i++) { a[i].setAttribute('href', 'index.html'); }
+  }
+})();
+</script>
 <script>
 /* Inspection Review - ES5, ASCII only. */
 var CRC_TABLE = null;
@@ -976,7 +986,7 @@ $('btnXls').onclick = function () {
     var T = D.templates[ti], ts = ST.t[ti], qs = qOrder(T);
     for (var j = 0; j < qs.length; j++) {
       var q = qs[j];
-      if (ts.ans[q] !== 'NO') { continue; }
+      if (!ts.obs[q]) { continue; }
       var subj = trim(ts.subj[q]).replace(/[\s.]+$/, '');
       subj = subj ? subj + ' (Q' + q + ')' : 'Question ' + q;
       var com = trim(String(ts.cmt[q] || '').replace(/\s*\n+\s*/g, ' '));
@@ -1004,7 +1014,7 @@ $('btnXls').onclick = function () {
     rows.push({ vessel: vessel, type: T0.synergiType, subject: T0.synergiLabel + ' - ' + dsp + ' - ' + vessel,
       date: excelSerial(M.date), inspector: M.inspector || '', finding: fu });
   }
-  if (!rows.length) { toast('No NO answer in any checklist'); return; }
+  if (!rows.length) { toast('No finding box ticked in any checklist'); return; }
   var H = ['Vessel', 'Inspection Type', 'Subject / Reference', 'Inspection Date', 'Inspector', 'Finding', 'Owner Response', 'Closure Date', 'Finding Status'];
   var COLS = 'ABCDEFGHI', nr = rows.length + 1;
   var sd = '<row r="1" spans="1:9" ht="30" customHeight="1">';
@@ -1199,7 +1209,7 @@ $('btnReports').onclick = function () { showLoader(); };
 </script>
 <!--APPVER--><style>@media print { .app-version, .app-version-new { display: none !important; } } .app-version { font-size: 12px; font-weight: normal; opacity: .8; margin: 2px 0 0; } .app-version-new { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9999; background: #003a70; color: #fff; text-align: center; padding: 12px; font: 14px -apple-system, Segoe UI, Arial, sans-serif; cursor: pointer; }</style><script>
 (function () {
-  var V = '1.18', D = '2026-12-18', i, h = document.getElementsByTagName('h1');
+  var V = '1.19', D = '2026-12-18', i, h = document.getElementsByTagName('h1');
   function lab() { var d = document.createElement('div'); d.className = 'app-version'; d.appendChild(document.createTextNode('Version ' + V + ' - ' + D)); return d; }
   if (h.length) { for (i = 0; i < h.length; i++) { h[i].parentNode.insertBefore(lab(), h[i].nextSibling); } }
   else { document.body.insertBefore(lab(), document.body.firstChild); }
