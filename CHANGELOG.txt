@@ -1,6 +1,7 @@
 INSPECTIONS APP - VERSION HISTORY
 Version shown under the title of each page. Newest first.
 
+v1.22 (2026-12-20)  Review PDF: YES and N/A answers with an inspector comment or photo shown in full
 v1.21 (2026-12-18)  Review file: Synergi fields shown only when the finding box is ticked; Delete finding on a completed checklist keeps the answer and comment
 v1.20 (2026-12-18)  Review file: Undo button (Ctrl+Z on PC) to cancel the last changes, Revert included
 v1.19 (2026-12-18)  Review file: Synergi Excel exports the ticked findings only (a NO is not a finding by itself); Back to main menu link; forms: menu link in English
